@@ -32,6 +32,9 @@
                 'system/optimize-ntfs'
                 'system/disable-service-host-split'
                 'system/win32-priority-separation'
+                # Competitive fork: GPU and Game Mode settings for an NVIDIA RTX 40 desktop.
+                'enable-game-mode'
+                'gpu/enable-hardware-gpu-scheduling'
             )
         }
         @{
@@ -52,7 +55,6 @@
                 'disable-recall-snap'
                 'disable-click-to-do'
                 'disable-settings-agent'
-                'disable-device-monitoring'
                 'disable-find-my-device'
                 'disable-rsop-logging'
                 'disable-speech-auto-updates'
@@ -264,5 +266,7 @@
         @{ Slug = 'qol/explorer/disable-folders-this-pc'; Reason = 'Kept for reference; Atlas leaves the user folders in This PC.' }
         @{ Slug = 'qol/startup-shutdown/enable-verbose-messages'; Reason = 'Kept for reference; the Verbose Status Messages launcher turns these messages on.' }
         @{ Slug = 'qol/startup-shutdown/force-end-shutdown-apps'; Reason = 'Closing apps without a prompt can lose unsaved work.' }
+        # Competitive fork: FACEIT and Riot Vanguard check the boot chain through TPM measurements.
+        @{ Slug = 'privacy/disable-device-monitoring'; Reason = 'Leaves boot-security attestation as Windows sets it, so anti-cheats that check the boot chain see a stock configuration; it has no performance effect.' }
     )
 }

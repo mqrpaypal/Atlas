@@ -104,7 +104,8 @@
       "options": [
         {
           "id": "disable-hibernation",
-          "label": "Turn off hibernation"
+          "label": "Turn off hibernation",
+          "default": true
         },
         {
           "id": "disable-power-saving",
@@ -113,8 +114,7 @@
         },
         {
           "id": "disable-core-isolation",
-          "label": "Turn off virtualisation-based security (VBS)",
-          "default": true
+          "label": "Turn off virtualisation-based security (VBS)"
         }
       ]
     },

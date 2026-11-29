@@ -6,9 +6,9 @@ Don't edit it by hand: edit the source and regenerate.
 The [tweak definition schema](../../package/Executables/AtlasModules/Scripts/Tweaks/README.md#tweak-schema) describes every key.
 
 - Categories: 8
-- Category tweaks: 175
+- Category tweaks: 176
 - Standalone tweaks: 3
-- Disabled definitions: 5
+- Disabled definitions: 6
 
 ## How to read this page
 
@@ -53,6 +53,8 @@ Install modes: Fresh, Upgrade, Reapply and Rebase.
 | `system/optimize-ntfs`<br>Optimize NTFS | Stops NTFS recording last-access times and creating short 8.3 file names, which saves disk writes. Backup or storage software that relies on last-access times can be affected. | | Run 2 |
 | `system/disable-service-host-split`<br>Disable Service Host Splitting | Groups services into fewer service host processes, cutting about 70 svchost processes to about 20 and saving some memory. Xbox services stay separate so Game Bar keeps working. Microsoft notes that services sharing a host lose their isolation, so one crashing service can stop the others in its host. | | Script `disable-service-host-split.ps1` |
 | `system/win32-priority-separation`<br>Prioritize Foreground Applications | Sets Win32PrioritySeparation to 0x26: short, variable time slices with a triple boost for the app in the foreground. This matches the Programs setting in Performance Options and the Windows default, so it only changes PCs where other tools set server-style or invalid values. | | Registry 1 |
+| `enable-game-mode`<br>Enable Game Mode | Turns on Game Mode, which gives the game in the foreground priority and stops Windows Update installing drivers or showing restart notifications while you play. It is the Windows default; this puts it back if another tool turned it off. | Once: fresh installs, and updates from Atlas versions before 0.6.2 | Registry 1 |
+| `gpu/enable-hardware-gpu-scheduling`<br>Enable Hardware-Accelerated GPU Scheduling | Turns on hardware-accelerated GPU scheduling (HAGS), so the graphics card manages its own video memory and work queue. NVIDIA GeForce RTX 40 cards need it for DLSS Frame Generation. Windows only uses it when the graphics driver supports it, and it takes effect after a restart. | | Registry 1 |
 
 ## privacy
 
@@ -72,7 +74,6 @@ Install modes: Fresh, Upgrade, Reapply and Rebase.
 | `disable-recall-snap`<br>Disable Recall Snapshots | Stops Recall saving snapshots of your screen. | | Registry 2 |
 | `disable-click-to-do`<br>Disable Click To Do | Turns off Click To Do, the AI feature that suggests actions for what's on your screen. | | Registry 2 |
 | `disable-settings-agent`<br>Disable Settings AI Agent | Turns off the AI agent in Settings, the on-device model behind natural-language search in Settings on Copilot+ PCs. | | Registry 1 |
-| `disable-device-monitoring`<br>Disable Device Health Attestation Monitoring and Reporting | Turns off Device Health Attestation monitoring, which reports the PC's boot security state to a management service at startup. | | Registry 1 |
 | `disable-find-my-device`<br>Disable Find My Device | Turns off Find My Device through its documented policy, so it stays off even if location access is turned back on. | | Registry 1 |
 | `disable-rsop-logging`<br>Disable Resultant Set of Policy (RSoP) Logging | Turns off Resultant Set of Policy logging, which records the Group Policy settings applied to the PC and its users. | | Registry 1 |
 | `disable-speech-auto-updates`<br>Disable Automatic Updates Of Speech Data | Stops Windows downloading speech model updates in the background. | | Registry 1 |
@@ -277,3 +278,4 @@ Each stays in the folder for reference, with the reason it's disabled.
 | `qol/explorer/disable-folders-this-pc` | Kept for reference; Atlas leaves the user folders in This PC. |
 | `qol/startup-shutdown/enable-verbose-messages` | Kept for reference; the Verbose Status Messages launcher turns these messages on. |
 | `qol/startup-shutdown/force-end-shutdown-apps` | Closing apps without a prompt can lose unsaved work. |
+| `privacy/disable-device-monitoring` | Leaves boot-security attestation as Windows sets it, so anti-cheats that check the boot chain see a stock configuration; it has no performance effect. |

@@ -1178,10 +1178,10 @@ mod tests {
                 assert!(host.contains(name) && iso.contains(name), "{name} is not named");
                 assert!(edition(id, "Client"), "{id} is named as supported but refused");
             }
-            for (name, id) in [("Home", "Core"), ("LTSC", "EnterpriseS")] {
-                assert!(host.contains(name) && iso.contains(name), "{name} is not named");
-                assert!(!edition(id, "Client"), "{id} is named as unsupported but accepted");
-            }
+            assert!(host.contains("Home") && iso.contains("Home"), "Home is not named");
+            assert!(!edition("Core", "Client"), "Core is named as unsupported but accepted");
+            // This fork accepts LTSC, which upstream's wording still names.
+            assert!(edition("EnterpriseS", "Client") && edition("IoTEnterpriseS", "Client"));
             assert!(host.contains("Server") && !edition("ServerStandard", "Server"));
         });
     }

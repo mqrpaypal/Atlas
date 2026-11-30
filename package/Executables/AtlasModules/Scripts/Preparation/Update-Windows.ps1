@@ -2436,6 +2436,13 @@ function Get-PreparationStoreVersion {
 # both record the choice here; state 0 is removed. A Store the user brought back
 # by hand since is updated like any other.
 function Test-PreparationStoreRemoved {
+    # Atlas LTSC fork: the LTSC editions ship without the Microsoft Store. With no Store
+    # registered, there is nothing to update, so the Store stage is skipped as removed.
+    $edition = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name EditionID -ErrorAction SilentlyContinue
+    if ($null -ne $edition -and [string]$edition.EditionID -match '^(EnterpriseS|EnterpriseSN|EnterpriseSEval|EnterpriseSNEval|IoTEnterpriseS|IoTEnterpriseSK)$' -and
+        -not (Get-PreparationStoreVersion)) {
+        return $true
+    }
     $record = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\AtlasOS\Services\MicrosoftStore' -Name state -ErrorAction SilentlyContinue
     if ($null -eq $record -or [int64]$record.state -ne 0) { return $false }
     return -not (Get-PreparationStoreVersion)

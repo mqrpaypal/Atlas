@@ -508,14 +508,18 @@ mod tests {
             },
             supported_builds: vec![26200],
         };
-        for edition in ["", "Core", "EnterpriseS"] {
+        for edition in ["", "Core"] {
             context.system.edition_id = edition.into();
             let result = run(CheckId::SupportedBuild, &context);
             assert!(result.blocks_install(), "{edition}");
             assert_eq!(result.detail, CheckDetail::EditionUnsupported);
         }
+        // This fork accepts LTSC.
+        for edition in ["Professional", "IoTEnterpriseS"] {
+            context.system.edition_id = edition.into();
+            assert_eq!(run(CheckId::SupportedBuild, &context).verdict, Verdict::Pass, "{edition}");
+        }
         context.system.edition_id = "Professional".into();
-        assert_eq!(run(CheckId::SupportedBuild, &context).verdict, Verdict::Pass);
         context.system.build = 22631;
         let result = run(CheckId::SupportedBuild, &context);
         assert!(result.blocks_install());

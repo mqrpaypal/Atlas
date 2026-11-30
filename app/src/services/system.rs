@@ -44,8 +44,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HSTRING, PCWSTR, PWSTR};
 use windows_registry::{CURRENT_USER, LOCAL_MACHINE};
 
-/// The `EditionID`s of the LTSC editions, which every edition gate refuses
-/// (see `every_edition_gate_refuses_the_same_editions`).
+/// The `EditionID`s of the LTSC editions. Upstream Atlas refuses them; this
+/// fork (Atlas LTSC) accepts them, and still names them to skip what LTSC
+/// lacks, such as Windows version moves (see `every_edition_gate_names_the_same_ltsc_editions`).
 const LTSC_EDITIONS: [&str; 6] = [
     "EnterpriseS",
     "EnterpriseSN",
@@ -97,17 +98,18 @@ impl SystemInfo {
         }
     }
 
+    /// Home and Server are refused. The LTSC editions pass in this fork.
     pub fn supported_edition(&self) -> bool {
         let edition = self.edition_id.to_ascii_lowercase();
         self.installation_type.eq_ignore_ascii_case("Client")
             && !edition.trim().is_empty()
             && !edition.starts_with("core")
-            && !self.ltsc_edition()
     }
 
-    /// An Enterprise or IoT Enterprise LTSC edition, which Atlas refuses on
-    /// purpose. Windows names these with the LTSC release's year, such as
-    /// "Windows 11 IoT Enterprise LTSC 2024", which reads like a version.
+    /// An Enterprise or IoT Enterprise LTSC edition. Windows names these with
+    /// the LTSC release's year, such as "Windows 11 IoT Enterprise LTSC 2024",
+    /// which reads like a version. LTSC gets no feature updates, so no
+    /// Windows version move is offered on it.
     pub fn ltsc_edition(&self) -> bool {
         LTSC_EDITIONS.iter().any(|edition| self.edition_id.eq_ignore_ascii_case(edition))
     }
@@ -770,11 +772,11 @@ mod tests {
     }
 
     /// The edition gate exists three times: here, in ISO creation and in the
-    /// front door script, `Install-Atlas.ps1`. They must refuse the same LTSC
-    /// editions (and every Core* edition), because the app's edition advice
-    /// is worded from this one.
+    /// front door script, `Install-Atlas.ps1`. They must name the same LTSC
+    /// editions. This fork's app and front door accept them; every Core*
+    /// edition is still refused.
     #[test]
-    fn every_edition_gate_refuses_the_same_editions() {
+    fn every_edition_gate_names_the_same_ltsc_editions() {
         let edition = |id: &str| {
             SystemInfo { edition_id: id.into(), installation_type: "Client".into(), ..Default::default() }
                 .supported_edition()
@@ -795,11 +797,13 @@ mod tests {
         assert_eq!(iso_ids, direct_ids);
         assert_eq!(iso_ids, LTSC_EDITIONS, "the app names these as LTSC editions");
         assert!(iso_ids.len() >= 6, "{iso_ids:?}");
-        for id in iso_ids.iter().copied().chain(["Core", "CoreN", "CoreSingleLanguage"]) {
+        for id in ["Core", "CoreN", "CoreSingleLanguage"] {
             assert!(!edition(id), "{id} passes the app's gate");
         }
         for id in
             ["Professional", "ProfessionalWorkstation", "Education", "ProfessionalEducation", "Enterprise"]
+                .into_iter()
+                .chain(iso_ids.iter().copied())
         {
             assert!(edition(id), "{id} fails the app's gate");
         }

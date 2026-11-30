@@ -342,12 +342,15 @@ function Test-AtlasInstallRequirement {
             throw "The package requires '$requirement', a check this installer doesn't recognise, so it can't install the package."
         }
     }
+    # Atlas LTSC fork: the LTSC editions that upstream Atlas refuses are accepted. The list
+    # stays on the gate's line: the app's tests read it from there.
+    $ltscAccepted = $true
     $results += [pscustomobject]@{
         Name = 'Windows edition'
         Passed = $InstallationType -eq 'Client' -and -not [string]::IsNullOrWhiteSpace($EditionId) -and
-            $EditionId -notlike 'Core*' -and $EditionId -notmatch '^(EnterpriseS|EnterpriseSN|EnterpriseSEval|EnterpriseSNEval|IoTEnterpriseS|IoTEnterpriseSK)$'
+            $EditionId -notlike 'Core*' -and ($ltscAccepted -or $EditionId -notmatch '^(EnterpriseS|EnterpriseSN|EnterpriseSEval|EnterpriseSNEval|IoTEnterpriseS|IoTEnterpriseSK)$')
         Blocking = $true
-        Detail = "edition '$EditionId', installation '$InstallationType'; Windows Home, LTSC, IoT LTSC and Server are not supported"
+        Detail = "edition '$EditionId', installation '$InstallationType'; Windows Home and Server are not supported"
     }
     $buildPassed = $SupportedBuilds -contains $WindowsBuild
     $results += [pscustomobject]@{

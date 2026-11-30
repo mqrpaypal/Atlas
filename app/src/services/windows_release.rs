@@ -420,7 +420,12 @@ pub fn transition_for(
     supported: &[u32],
     desktop_setup: bool,
 ) -> Option<(&'static Transition, TransitionNeed)> {
-    if desktop_setup || !system.supported_edition() || preview_branch(&system.build_lab) {
+    // LTSC gets no feature updates, so no version move is offered on it.
+    if desktop_setup
+        || !system.supported_edition()
+        || system.ltsc_edition()
+        || preview_branch(&system.build_lab)
+    {
         return None;
     }
     let transition = TRANSITIONS
@@ -518,8 +523,15 @@ mod tests {
         let supported = [26200, 26300];
         let block = |system: &SystemInfo| windows_block(system, &supported, false);
         assert_eq!(block(&system(26100, "Core")), Some(WindowsBlock::Edition));
+        // This fork installs on LTSC at a supported build; another build has no path,
+        // as LTSC gets no feature updates.
         for edition in ["EnterpriseS", "IoTEnterpriseS", "IoTEnterpriseSK"] {
-            assert_eq!(block(&system(26300, edition)), Some(WindowsBlock::Ltsc), "{edition}");
+            assert_eq!(block(&system(26300, edition)), None, "{edition}");
+            assert_eq!(
+                block(&system(26100, edition)),
+                Some(WindowsBlock::NoPath { build: 26100 }),
+                "{edition}"
+            );
         }
         let mut server = system(26300, "ServerStandard");
         server.installation_type = "Server".into();
